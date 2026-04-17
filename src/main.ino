@@ -64,10 +64,13 @@ void loop() {
   if (Serial.available() > 0) {
     int receivedData = Serial.parseInt();
     
-    // Command '1' means Target Color Detected!
     if (receivedData == 1) {
-      Serial.println("Trigger Received! Executing Sorting Sequence...");
-      executeSortingSequence();
+      Serial.println("Red Target Received! Executing Bin 1 Routine...");
+      executeSortingSequence(1);
+    }
+    else if (receivedData == 2) {
+      Serial.println("Blue Target Received! Executing Bin 2 Routine...");
+      executeSortingSequence(2);
     }
   }
 }
@@ -83,9 +86,9 @@ void stepMotor(int stepPin, int dirPin, int delayTime, bool clockwise, int steps
   }
 }
 
-// Hardcoded logic representing the physical pick/swap movement
-void executeSortingSequence() {
-  // 1. Move Base to target position
+// Deterministic spatial routing for pick and place
+void executeSortingSequence(int destinationBin) {
+  // 1. Move Base to center pick position
   stepMotor(basestep, basedir, sec, false, 200);
   delay(500);
   
@@ -103,10 +106,15 @@ void executeSortingSequence() {
   }
   delay(500);
 
-  // 4. Move Arm Up and Base to Release point simultaneously (pseudo-parallel)
+  // 4. Move Arm Up and Base to specific Bin Drop point simultaneously
   for (int i = 0; i < 200; i++) {
-    digitalWrite(basedir, LOW);
-    digitalWrite(armdir, LOW);
+    // If routing to Bin 1 (Red), go left. If Bin 2 (Blue), go right.
+    if (destinationBin == 1) {
+      digitalWrite(basedir, LOW);
+    } else {
+      digitalWrite(basedir, HIGH); 
+    }
+    digitalWrite(armdir, LOW); // Arm travels up
     
     digitalWrite(basestep, HIGH);
     digitalWrite(armstep, HIGH);
@@ -118,16 +126,34 @@ void executeSortingSequence() {
   }
   delay(500);
 
-  // 5. Open Gripper (Release Object)
+  // 5. Open Gripper (Release Object into correct bin)
   for (int pos = 135; pos >= 0; pos -= 2) {
     servo1.write(pos);
     delay(15);
   }
   delay(500);
 
-  // 6. Return Base to Home
+  // 6. Return Base and Arm to Home via deterministic reverse kinematic route
+  for (int i = 0; i < 200; i++) {
+    if (destinationBin == 1) {
+      digitalWrite(basedir, HIGH); // Reverse left
+    } else {
+      digitalWrite(basedir, LOW); // Reverse right
+    }
+    digitalWrite(armdir, HIGH); // Arm travels down
+    
+    digitalWrite(basestep, HIGH);
+    digitalWrite(armstep, HIGH);
+    delayMicroseconds(sec);
+    
+    digitalWrite(basestep, LOW);
+    digitalWrite(armstep, LOW);
+    delayMicroseconds(sec);
+  }
+  
+  // Return base from pick position to absolute zero
   stepMotor(basestep, basedir, sec, true, 200);
   delay(500);
   
-  Serial.println("Sequence Complete. Ready for next object.");
+  Serial.println("Sequence Complete. Systems nominal.");
 }
