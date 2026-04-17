@@ -5,7 +5,7 @@ A computer vision-enabled automated robotic arm system using TMC2209 silent step
 [paste your video link here]
 
 ## Overview
-This dual-stack project features an ESP32-powered kinematic armature and a Python computer vision application. The python app uses a standard webcam to lock onto a specific tracking color using HSV bounding boxes. Once an object enters the "center trap zone," Python triggers the hardware sequence via high-speed Serial. The ESP32 utilizes ultra-silent TMC2209 drivers to smoothly control a 3-axis NEMA 17 stepper robotic arm, actuating a servo-driven end-effector to grab, lift, and sort the part.
+This dual-stack project features an ESP32-powered kinematic armature and a Python computer vision application. The python app uses a standard webcam to lock onto a specific tracking color using HSV bounding boxes. Once an object enters the "center trap zone," Python triggers the hardware sequence via high-speed Serial. The ESP32 utilizes ultra-silent TMC2209 drivers to smoothly control a 4-axis NEMA 17 stepper robotic arm, actuating a servo-driven end-effector to grab, lift, and sort the part.
 
 ## Key Technical Details
 - **TMC2209 Microstepping Engine:** We used tight `delayMicroseconds` loops which works great for continuous motion and keeps the steppers super quiet using the TMC stealth chip.
