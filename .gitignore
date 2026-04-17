@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+.env
+
+# Arduino / C++
+*.o
+*.a
+*.elf
+*.bin
+*.hex
+*.d
+
+# OS Configs
+.DS_Store
+Thumbs.db
