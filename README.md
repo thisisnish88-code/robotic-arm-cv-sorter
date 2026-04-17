@@ -8,9 +8,9 @@ A computer vision-enabled automated robotic arm system using TMC2209 silent step
 This dual-stack project features an ESP32-powered kinematic armature and a Python computer vision application. The python app uses a standard webcam to lock onto a specific tracking color using HSV bounding boxes. Once an object enters the "center trap zone," Python triggers the hardware sequence via high-speed Serial. The ESP32 utilizes ultra-silent TMC2209 drivers to smoothly control a 3-axis NEMA 17 stepper robotic arm, actuating a servo-driven end-effector to grab, lift, and sort the part.
 
 ## Key Technical Details
-- **TMC2209 Microstepping Engine:** Leverages tight `delayMicroseconds` loops perfectly mapped for smooth continuous motion, taking advantage of TMC's StealthChop capabilities for near-silent operation.
-- **Python CV Color Filtering:** Uses optimized OpenCV arrays with specific `cv2.inRange` HSV masks to eliminate tracking noise and confidently lock onto targets. Differentiates payloads based on hue thresholds.
-- **Motion Control Architecture:** The armature employs deterministic, pre-calculated spatial waypoint routines for rapid pick-and-place execution. While the control stack is extensible for integration with ROS (Robot Operating System) and dynamic Inverse Kinematic solvers, the current deployment utilizes highly-optimized direct-axis manipulation to guarantee absolute zero-latency sorting and absolute repeatability.
+- **TMC2209 Microstepping Engine:** We used tight `delayMicroseconds` loops which works great for continuous motion and keeps the steppers super quiet using the TMC stealth chip.
+- **Python CV Color Filtering:** Uses OpenCV with `cv2.inRange` HSV masks to track targets. It finds the colors (red or blue) and sends the signals directly over serial to the esp32.
+- **Motion Control Architecture:** We initialy looked into using ROS and Inverse Kinematics for calculating the arm joints dynamically, but because we were short on time we ended up using pre-defined coordinate paths instead. It actually worked out really well and makes the sorting happen instantly without any heavy processing delay.
 
 ## Hardware Components
 | Component | Pin | Function |

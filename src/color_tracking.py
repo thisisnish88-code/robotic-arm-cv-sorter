@@ -7,7 +7,7 @@ import time
 SERIAL_PORT = 'COM3'  # Update with your ESP32 COM port
 BAUD_RATE = 115200
 
-# Color limits (HSV format)
+# Color limits (HSV format) - tweak these if the lighting is bad
 RED_LOWER = np.array([136, 87, 111], np.uint8)
 RED_UPPER = np.array([180, 255, 255], np.uint8)
 
@@ -35,8 +35,9 @@ print("Starting Color Detection Engine... Press 'q' to quit.")
 
 def check_color(hsv_frame, frame, lower, upper, color_name, draw_color, signal):
     mask = cv2.inRange(hsv_frame, lower, upper)
-    kernal = np.ones((5, 5), "uint8")
-    mask = cv2.dilate(mask, kernal)
+    
+    keranl = np.ones((5, 5), "uint8") # used to be 3x3 but 5x5 is better
+    mask = cv2.dilate(mask, keranl)
     contours, _ = cv2.findContours(mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
     
     for contour in contours:
@@ -65,8 +66,8 @@ while True:
     signal_to_send = None
     
     # Check for Red then Blue
-    red_det, red_sig = check_color(hsv, frame, RED_LOWER, RED_UPPER, "Red Object", (0, 0, 255), b'1\n')
-    if red_det:
+    red_dectect, red_sig = check_color(hsv, frame, RED_LOWER, RED_UPPER, "Red Object", (0, 0, 255), b'1\n')
+    if red_dectect:
         detected = True; signal_to_send = red_sig
     else:
         blue_det, blue_sig = check_color(hsv, frame, BLUE_LOWER, BLUE_UPPER, "Blue Object", (255, 0, 0), b'2\n')
@@ -74,9 +75,10 @@ while True:
             detected = True; signal_to_send = blue_sig
 
     # Send Signal to ESP32 with cooldown logic
-    current_time = time.time()
-    if detected and (current_time - last_signal_time > COOLDOWN_PERIOD):
-        print(f"Target Acquired. Triggering Robotic Arm Sequence: {signal_to_send}")
+    cur_time = time.time()
+    if detected and (cur_time - last_signal_time > COOLDOWN_PERIOD):
+        print(f"Trigering Robotc Arm Sequence: {signal_to_send}")
+        # arudino.flush() # maybe needed later?
         if arduino:
             arduino.write(signal_to_send) 
         last_signal_time = current_time
